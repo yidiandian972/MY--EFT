@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>分类清单</title>
+    <link rel="manifest" href="./manifest.json">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, sans-serif;
+        }
+        body {
+            background-color: #f4f7fa;
+            padding: 16px;
+        }
+        .container {
+            max-width: 720px;
+            margin: 0 auto;
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 16px;
+            font-size: 24px;
+            color: #222;
+        }
+        .search-wrap {
+            background: white;
+            border-radius: 12px;
+            padding: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            margin-bottom: 16px;
+        }
+        #search-input {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        .btn-group {
+            margin-top:10px;
+            display:flex;
+            gap:8px;
+        }
+        button {
+            padding: 8px 12px;
+            border:none;
+            border-radius:6px;
+            cursor:pointer;
+            font-size:14px;
+        }
+        .btn-export {
+            background:#2563eb;
+            color:white;
+        }
+        .category-title {
+            font-size: 20px;
+            font-weight:bold;
+            margin:20px 0 10px;
+            color:#1f2937;
+        }
+        .item-card {
+            background:white;
+            border-radius:10px;
+            padding:14px;
+            margin-bottom:10px;
+            box-shadow:0 1px 6px rgba(0,0,0,0.06);
+            cursor:pointer;
+        }
+        .item-name {
+            font-size:17px;
+            font-weight:600;
+            color:#111;
+        }
+        .detail-wrap {
+            margin-top:12px;
+            display:none;
+        }
+        .detail-text {
+            font-size:15px;
+            color:#555;
+            line-height:1.6;
+            margin-bottom:10px;
+        }
+        .detail-img {
+            max-width:100%;
+            border-radius:8px;
+        }
+        .empty-tip {
+            text-align:center;
+            color:#888;
+            margin-top:30px;
+            font-size:16px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>分类清单</h1>
+        <div class="search-wrap">
+            <input id="search-input" placeholder="搜索条目名称...">
+            <div class="btn-group">
+                <button class="btn-export" onclick="exportJson()">导出数据为 JSON</button>
+            </div>
+        </div>
+        <div id="content-wrap"></div>
+        <div id="empty-tip" class="empty-tip" style="display:none;">没有匹配结果</div>
+    </div>
+
+    <script>
+        // ========== 在这里修改你的数据 ==========
+        const dataList = [
+            {
+                category: "示例大类 1",
+                items: [
+                    {
+                        name: "测试条目 A",
+                        desc: "这是第一条的说明文字，你可以自由修改。",
+                        imgUrl: ""
+                    },
+                    {
+                        name: "测试条目 B",
+                        desc: "第二条说明，支持图片，填写 imgUrl 即可。",
+                        imgUrl: "https://p3-hippo-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/ef1432ec74b44ee09f85ff02fb83b100.jpeg"
+                    }
+                ]
+            },
+            {
+                category: "示例大类 2",
+                items: [
+                    {
+                        name: "测试条目 C",
+                        desc: "第三个条目的描述内容。",
+                        imgUrl: ""
+                    }
+                ]
+            }
+        ];
+
+        // 渲染函数
+        function renderList(keyword = "") {
+            const wrap = document.getElementById("content-wrap");
+            const emptyTip = document.getElementById("empty-tip");
+            wrap.innerHTML = "";
+            let hasAnyMatch = false;
+
+            dataList.forEach(catData => {
+                const filteredItems = catData.items.filter(item => {
+                    return item.name.toLowerCase().includes(keyword.toLowerCase());
+                });
+                if(filteredItems.length === 0) return;
+
+                hasAnyMatch = true;
+                const catDiv = document.createElement("div");
+                const catTitle = document.createElement("div");
+                catTitle.className = "category-title";
+                catTitle.innerText = catData.category;
+                catDiv.appendChild(catTitle);
+
+                filteredItems.forEach(item => {
+                    const card = document.createElement("div");
+                    card.className = "item-card";
+                    const nameEl = document.createElement("div");
+                    nameEl.className = "item-name";
+                    nameEl.innerText = item.name;
+                    const detailEl = document.createElement("div");
+                    detailEl.className = "detail-wrap";
+                    const textEl = document.createElement("div");
+                    textEl.className = "detail-text";
+                    textEl.innerText = item.desc;
+                    detailEl.appendChild(textEl);
+                    if(item.imgUrl) {
+                        const img = document.createElement("img");
+                        img.className = "detail-img";
+                        img.src = item.imgUrl;
+                        img.alt = item.name;
+                        detailEl.appendChild(img);
+                    }
+                    card.appendChild(nameEl);
+                    card.appendChild(detailEl);
+                    card.onclick = () => {
+                        if(detailEl.style.display === "block") {
+                            detailEl.style.display = "none";
+                        } else {
+                            detailEl.style.display = "block";
+                        }
+                    }
+                    catDiv.appendChild(card);
+                })
+                wrap.appendChild(catDiv);
+            })
+            emptyTip.style.display = hasAnyMatch ? "none" : "block";
+        }
+
+        // 搜索监听
+        document.getElementById("search-input").oninput = function(e){
+            renderList(e.target.value);
+        }
+
+        // 导出 JSON
+        function exportJson(){
+            const blob = new Blob([JSON.stringify(dataList,null,2)], {type:"application/json"});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "data-backup.json";
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        renderList();
+
+        // 注册 Service Worker
+        if('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('./sw.js').catch(err => {
+                console.log("SW 注册失败：",err);
+            })
+        }
+    </script>
+</body>
+</html>
